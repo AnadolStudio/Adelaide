@@ -6,11 +6,12 @@ buildscript {
         maven { url "https://jitpack.io" }
     }
     dependencies {
-        classpath 'com.google.gms:google-services:4.3.15'
-        classpath 'com.android.tools.build:gradle:8.0.2'
-        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.8.21'
-        classpath 'com.google.firebase:firebase-crashlytics-gradle:2.9.9'
-        classpath "androidx.navigation:navigation-safe-args-gradle-plugin:2.5.3"
+        classpath libs.android.gradle.plugin
+        classpath libs.kotlin.gradle.plugin
+        classpath libs.compose.compiler.gradle.plugin
+        classpath libs.google.services
+        classpath libs.firebase.crashlytics.plugin
+        classpath libs.navigation.safe.args.plugin
     }
 }
 

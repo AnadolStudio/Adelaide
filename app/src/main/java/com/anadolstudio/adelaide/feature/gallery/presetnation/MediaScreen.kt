@@ -3,6 +3,8 @@
 package com.anadolstudio.adelaide.feature.gallery.presetnation
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -27,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
@@ -42,15 +45,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.anadolstudio.adelaide.di.viewmodel.daggerViewModel
 import com.anadolstudio.adelaide.feature.main.NavigationController
 import com.anadolstudio.compose.ui.drawable.Icons
-import com.anadolstudio.compose.ui.theme.AdelaideTheme
-import com.anadolstudio.compose.ui.theme.AdelaideTypography
-import com.anadolstudio.compose.ui.theme.Dimension
+import com.anadolstudio.compose.ui.theme.AppTheme
+import com.anadolstudio.compose.ui.theme.AppTypography
+import com.anadolstudio.compose.ui.theme.Dimmens
 import com.anadolstudio.compose.ui.theme.Shapes
 import com.anadolstudio.compose.ui.theme.preview.ThemePreviewParameter
 import com.anadolstudio.compose.ui.theme.textShimmer
@@ -75,11 +79,31 @@ internal fun MediaScreen(
     val state by viewModel.stateLiveData.observeAsState()
     val images = viewModel.galleryFlow.collectAsLazyPagingItems()
 
+    ObserveMediaEvents(viewModel)
+
     GalleryLayout(
         state = requireNotNull(state),
         controller = viewModel,
         images = images,
     )
+}
+
+@Composable
+private fun ObserveMediaEvents(viewModel: MediaViewModel) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val permissionLauncher = rememberLauncherForActivityResult(RequestMultiplePermissions()) { result ->
+        if (result.values.any { it }) viewModel.onPermissionGranted()
+    }
+
+    DisposableEffect(viewModel, lifecycleOwner) {
+        viewModel.event.observe(lifecycleOwner) { event ->
+            if (event is MediaEvent.RequestPermissionEvent) {
+                permissionLauncher.launch(MediaViewModel.MEDIA_PERMISSIONS)
+            }
+        }
+
+        onDispose { viewModel.event.removeObservers(lifecycleOwner) }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -106,7 +130,7 @@ private fun ImageList(
 ) {
     Scaffold(
         modifier = Modifier
-            .background(color = AdelaideTheme.colors.colorSecondary)
+            .background(color = AppTheme.colors.colorSecondary)
             .statusBarsPadding()
             .navigationBarsPadding(),
         topBar = {
@@ -114,18 +138,19 @@ private fun ImageList(
                 title = {},
                 actions = { ToolbarActions(controller) },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors().copy(
-                    containerColor = AdelaideTheme.colors.colorPrimary,
-                    scrolledContainerColor = AdelaideTheme.colors.colorPrimary,
+                    containerColor = AppTheme.colors.colorPrimary,
+                    scrolledContainerColor = AppTheme.colors.colorPrimary,
                 ),
             )
         },
     ) { insetsPadding ->
-        val map = remember { state.imageState.imageMap.entries }
+        val imageMap = state.imageState.imageMap
+        val map = remember(imageMap) { imageMap.entries.toList() }
 
         LazyVerticalGrid(
             modifier = Modifier
                 .padding(top = insetsPadding.calculateTopPadding())
-                .background(color = AdelaideTheme.colors.colorSecondary)
+                .background(color = AppTheme.colors.colorSecondary)
                 .fillMaxSize()
                 .pointerInput(Unit) {
                     detectTransformGestures { centroid, pan, zoom, rotation ->
@@ -136,10 +161,10 @@ private fun ImageList(
                         }
                     }
                 },
-            contentPadding = PaddingValues(Dimension.mediumMargin),
+            contentPadding = PaddingValues(Dimmens.smallMargin),
             columns = GridCells.Fixed(state.columnSpan),
-            verticalArrangement = Arrangement.spacedBy(Dimension.smallMargin),
-            horizontalArrangement = Arrangement.spacedBy(Dimension.smallMargin),
+            verticalArrangement = Arrangement.spacedBy(Dimmens.extraSmallMargin),
+            horizontalArrangement = Arrangement.spacedBy(Dimmens.extraSmallMargin),
         ) {
 
             map.forEach { (date, imageList) ->
@@ -149,9 +174,9 @@ private fun ImageList(
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = Dimension.mediumMargin)
+                            .padding(top = Dimmens.smallMargin)
                             .animateItemPlacement(),
-                        style = AdelaideTypography.captionBook14,
+                        style = AppTypography.captionBook14,
                         fontWeight = FontWeight(700),
                         textAlign = TextAlign.Start,
                         text = date.toString("dd MMM YYYY")
@@ -191,13 +216,13 @@ private fun LazyGridItemScope.ImageItem(image: Image, controller: MediaControlle
             ),
             modifier = Modifier
                 .aspectRatio(1f)
-                .background(color = AdelaideTheme.colors.shimmerGradient.colorCenter)
+                .background(color = AppTheme.colors.shimmerGradient.colorCenter)
                 .clip(Shapes.textShimmer),
             /*.clickable { controller.onImageSelected(path) }*/
         )
         Column(
             Modifier
-                .background(color = AdelaideTheme.colors.colorOverlay)
+                .background(color = AppTheme.colors.colorOverlay)
                 .align(Alignment.Center)
                 .aspectRatio(1f)
         ) {
@@ -269,7 +294,7 @@ private fun PreviewMedia(@PreviewParameter(ThemePreviewParameter::class) useDark
         override fun onMoreClicked() = Unit
     }
 
-    AdelaideTheme(useDarkMode) {
+    AppTheme(useDarkMode) {
         GalleryLayout(
             state = state,
             controller = controller,
@@ -292,7 +317,7 @@ private fun createExampleList(date: DateTime): List<Image> {
 @Preview
 @Composable
 private fun Shimmer(@PreviewParameter(ThemePreviewParameter::class) useDarkMode: Boolean) {
-    AdelaideTheme(useDarkMode) {
+    AppTheme(useDarkMode) {
 
     }
 }

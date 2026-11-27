@@ -2,6 +2,7 @@ package com.anadolstudio.adelaide.feature.gallery.presetnation
 
 import android.Manifest
 import android.content.Context
+import android.os.Build
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import com.anadolstudio.adelaide.R
@@ -16,13 +17,13 @@ import com.anadolstudio.utils.data_source.media.Folder
 import com.anadolstudio.utils.util.common.throttleAction
 import com.anadolstudio.utils.util.extentions.hasAnyPermissions
 import com.anadolstudio.utils.util.extentions.startAppSettingsActivity
+import javax.inject.Inject
+import kotlin.math.max
+import kotlin.math.min
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import timber.log.Timber
-import javax.inject.Inject
-import kotlin.math.max
-import kotlin.math.min
 
 class MediaViewModel @Inject constructor(
     private val galleryRepository: GalleryRepository,
@@ -43,10 +44,11 @@ class MediaViewModel @Inject constructor(
         const val EDIT_TYPE_KEY = "editType"
         const val DEFAULT_COLUM_COUNT = 3
 
-        val STORAGE_PERMISSION = arrayOf(
-            Manifest.permission.READ_EXTERNAL_STORAGE,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE,
-        )
+        val MEDIA_PERMISSIONS: Array<String> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
+        } else {
+            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
     }
 
     init {
@@ -56,7 +58,7 @@ class MediaViewModel @Inject constructor(
     val galleryFlow = MutableStateFlow<PagingData<String>>(PagingData.empty())
 
     private fun checkPermissionAndLoad() {
-        if (context.hasAnyPermissions(STORAGE_PERMISSION)) {
+        if (context.hasAnyPermissions(MEDIA_PERMISSIONS)) {
             initLoad()
         } else {
             showEvent(MediaEvent.RequestPermissionEvent)

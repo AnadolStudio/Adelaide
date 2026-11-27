@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import com.anadolstudio.adelaide.di.viewmodel.daggerViewModel
 import com.anadolstudio.adelaide.util.livedata.observeState
-import com.anadolstudio.compose.ui.theme.AdelaideTheme
-import com.anadolstudio.compose.ui.theme.Dimension
+import com.anadolstudio.compose.ui.theme.AppTheme
+import com.anadolstudio.compose.ui.theme.Dimmens
 import com.anadolstudio.compose.ui.theme.Shapes
 import com.anadolstudio.compose.ui.theme.largeBanner
 import com.anadolstudio.compose.ui.theme.preview.ThemePreviewParameter
@@ -68,7 +68,7 @@ private fun MainLayout(
     Scaffold(
         modifier = Modifier.semantics { testTagsAsResourceId = true },
         scaffoldState = scaffoldState,
-        backgroundColor = AdelaideTheme.colors.colorSecondary,
+        backgroundColor = AppTheme.colors.colorSecondary,
         snackbarHost = { hostState ->
             SnackbarHost(
                 hostState = hostState,
@@ -101,8 +101,8 @@ private fun ModalBottomSheet(
     ModalBottomSheetLayout(
         bottomSheetNavigator = navigator.bottomSheetNavigator,
         sheetShape = ModalBottomSheetDefaults.shape,
-        scrimColor = AdelaideTheme.colors.textPrimary.copy(alpha = 0.32f),
-        sheetBackgroundColor = AdelaideTheme.colors.colorPrimary
+        scrimColor = AppTheme.colors.textPrimary.copy(alpha = 0.32f),
+        sheetBackgroundColor = AppTheme.colors.colorPrimary
     ) {
         NavHost(
             navController = navigator,
@@ -123,11 +123,11 @@ private fun MainBottomAppBar(
     BottomAppBar(
         containerColor = Color.Transparent,
         scrollBehavior = scrollBottomBehavior,
-        contentPadding = PaddingValues(horizontal = Dimension.mainMargin)
+        contentPadding = PaddingValues(horizontal = Dimmens.mainMargin)
     ) {
         SegmentPicker(
             modifier = Modifier.background(
-                color = AdelaideTheme.colors.colorPrimary,
+                color = AppTheme.colors.colorPrimary,
                 shape = Shapes.largeBanner
             ),
             segments = state.tabList,
@@ -151,7 +151,7 @@ private fun Preview(@PreviewParameter(ThemePreviewParameter::class) useDarkMode:
         override fun onBackClicked() = Unit
         override fun onTabClicked(tabIndex: Int) = Unit
     }
-    AdelaideTheme(useDarkMode) {
+    AppTheme(useDarkMode) {
         MainLayout(null, state, controller)
     }
 }

@@ -10,7 +10,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.FragmentActivity
 import com.anadolstudio.adelaide.di.DI
-import com.anadolstudio.compose.ui.theme.AdelaideTheme
+import com.anadolstudio.compose.ui.theme.AppTheme
 import com.google.accompanist.navigation.material.ExperimentalMaterialNavigationApi
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
@@ -40,9 +40,9 @@ internal fun AdelaideEntryPoint() {
     val systemUiController = rememberSystemUiController()
     val navigator = rememberNavigationController()
 
-    AdelaideTheme(useDarkTheme = false) {
-        systemUiController.setStatusBarColor(AdelaideTheme.colors.colorPrimary)
-        systemUiController.setNavigationBarColor(AdelaideTheme.colors.colorPrimary)
+    AppTheme(useDarkTheme = false) {
+        systemUiController.setStatusBarColor(AppTheme.colors.colorPrimary)
+        systemUiController.setNavigationBarColor(AppTheme.colors.colorPrimary)
 
         // todo Yes we have read text of deprecation and LocalImageLoader is exactly what we need.
         CompositionLocalProvider(

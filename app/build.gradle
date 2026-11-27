@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
     id 'kotlin-kapt'
     id 'com.google.firebase.crashlytics'
     id 'com.google.gms.google-services'
@@ -24,8 +25,8 @@ android {
     defaultConfig {
         applicationId "com.anadolstudio.adelaide"
         minSdk 23
-        targetSdk 34
-        compileSdk 34
+        targetSdk 35
+        compileSdk 35
         versionCode 1
         versionName "1.0.0"
 
@@ -68,10 +69,7 @@ android {
         jvmTarget = javaVersion.toString()
         freeCompilerArgs = freeCompilerArgs + ["-opt-in=androidx.compose.foundation.ExperimentalFoundationApi"]
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.4.7"
-    }
-    lintOptions {
+    lint {
         abortOnError false
     }
     kapt {
@@ -96,8 +94,9 @@ dependencies {
 
     implementation 'com.google.android.material:material:1.9.0'
 
-    implementation 'androidx.navigation:navigation-fragment-ktx:2.5.3'
-    implementation 'androidx.navigation:navigation-ui-ktx:2.5.3'
+    implementation libs.navigation.fragment
+    implementation libs.navigation.ui
+    implementation libs.navigation.compose
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 
     def lifecycle_version = '2.6.1'
@@ -118,7 +117,7 @@ dependencies {
     //Ad
     implementation 'com.google.android.gms:play-services-ads:22.3.0'
 
-    def dagger = "2.46"
+    def dagger = "2.59.2"
     implementation "com.google.dagger:dagger:$dagger"
     kapt("com.google.dagger:dagger-compiler:$dagger")
 
@@ -132,10 +131,9 @@ dependencies {
     implementation "com.github.lisawray.groupie:groupie-viewbinding:$groupie"
 
     // Room
-    def room_version = "2.5.2"
-    implementation "androidx.room:room-runtime:$room_version"
-    implementation "androidx.room:room-rxjava2:$room_version"
-    kapt "androidx.room:room-compiler:$room_version"
+    implementation libs.room
+    implementation libs.room.rxjava2
+    kapt libs.room.compiler
 
     // Confetti
     implementation 'com.github.jinatonic.confetti:confetti:1.1.2'
